@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Robot Controller</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin-top: 40px;
+      background-color: #f5f5f5;
+    }
+
+    button {
+      width: 140px;
+      height: 70px;
+      font-size: 18px;
+      margin: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>Robot Control</h1>
+
+<!-- CAMERA SECTION -->
+<div style="margin-bottom: 30px;">
+  <h3>Camera View</h3>
+
+  <img
+    src="http://10.237.209.66:81/stream"
+    alt="ESP32 Camera Stream"
+    style="width: 90%; max-width: 480px; border: 2px solid black;">
+</div>
+
+<hr style="margin: 30px 0;">
+
+<!-- CONTROLS SECTION -->
+<div>
+
+  <div>
+    <button
+      onmousedown="startCmd('F')"
+      onmouseup="stopCmd()"
+      onmouseleave="stopCmd()"
+      ontouchstart="startCmd('F')"
+      ontouchend="stopCmd()">
+      Forward
+    </button>
+  </div>
+
+  <div>
+    <button
+      onmousedown="startCmd('L')"
+      onmouseup="stopCmd()"
+      onmouseleave="stopCmd()"
+      ontouchstart="startCmd('L')"
+      ontouchend="stopCmd()">
+      Left
+    </button>
+
+    <button onclick="sendOnce('S')">
+      STOP
+    </button>
+
+    <button
+      onmousedown="startCmd('R')"
+      onmouseup="stopCmd()"
+      onmouseleave="stopCmd()"
+      ontouchstart="startCmd('R')"
+      ontouchend="stopCmd()">
+      Right
+    </button>
+  </div>
+
+  <div>
+    <button
+      onmousedown="startCmd('B')"
+      onmouseup="stopCmd()"
+      onmouseleave="stopCmd()"
+      ontouchstart="startCmd('B')"
+      ontouchend="stopCmd()">
+      Backward
+    </button>
+  </div>
+
+  <hr style="margin: 30px 0;">
+
+  <div>
+    <h3>Speed Control</h3>
+
+    <input type="range"
+           id="speedSlider"
+           min="0"
+           max="9"
+           value="5"
+           oninput="setSpeed(this.value)">
+
+    <p>Speed: <span id="speedValue">5</span></p>
+  </div>
+
+</div>
+
+</body>
+
+
+
+
+
+
+
+
+
+<script>
+  let intervalId = null;
+  let activeCmd = null;
+
+  function startCmd(cmd) {
+    if (intervalId !== null) return;
+
+    activeCmd = cmd;
+    send(cmd);  // send immediately
+
+    intervalId = setInterval(() => {
+      send(activeCmd);
+    }, 100); // every 100 ms
+  }
+
+  function stopCmd() {
+    if (intervalId !== null) {
+      clearInterval(intervalId);
+      intervalId = null;
+    }
+    send('S');
+  }
+
+  function sendOnce(cmd) {
+    send(cmd);
+  }
+
+  function send(cmd) {
+    fetch('/cmd/' + cmd).catch(err => console.error(err));
+  }
+
+  function setSpeed(val) {  
+  document.getElementById("speedValue").innerText = val;
+  fetch('/cmd/' + val).catch(err => console.error(err));
+  }
+
+
+</script>
+
+</html>
